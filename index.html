@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLACEHOLDER_FULL_NAME | 个人主页</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7fb;
+      --fg: #0d1b2a;
+      --accent: #0057d9;
+      --muted: #596274;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+    }
+    .hero {
+      position: relative;
+      padding: clamp(4rem, 8vw, 9rem) 1.5rem clamp(3rem, 6vw, 5rem);
+      text-align: center;
+      color: #fff;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("assets/universe-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      filter: contrast(1.05) saturate(1.1);
+      z-index: -2;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -30% -25% 10% -25%;
+      background: radial-gradient(circle at 20% 20%, rgba(77, 180, 255, 0.55), transparent 55%),
+        radial-gradient(circle at 85% 30%, rgba(255, 129, 74, 0.45), transparent 50%),
+        radial-gradient(circle at 60% 90%, rgba(255, 255, 255, 0.12), transparent 60%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      z-index: -1;
+    }
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    #dragon-orbit-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .hero-text {
+      max-width: 520px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.7rem, 7vw, 4rem);
+      letter-spacing: 0.03em;
+    }
+    .hero p {
+      margin: 0.75rem 0 0;
+      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.4em;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .hero-orbit {
+      position: relative;
+      width: clamp(220px, 30vw, 320px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float 14s ease-in-out infinite;
+      filter: drop-shadow(0 25px 40px rgba(7, 12, 20, 0.8));
+    }
+    .hero-core {
+      position: relative;
+      width: 78%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fefefe 0%, #7ed7ff 28%, #2d63ff 65%, #050a2c 100%);
+      box-shadow: inset 0 -16px 38px rgba(2, 7, 26, 0.85);
+      overflow: hidden;
+    }
+    .hero-core::after {
+      content: "";
+      position: absolute;
+      inset: -25%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.45), transparent 65%);
+      filter: blur(28px);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .hero-dragon {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      animation: dragon-breathe 9s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(6, 9, 22, 0.55));
+      border-radius: 50%;
+    }
+    .hero-spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px rgba(126, 217, 255, 0.8);
+      animation: twinkle 6s ease-in-out infinite;
+    }
+    .hero-spark--one {
+      top: 12%;
+      left: 20%;
+      animation-delay: -1s;
+    }
+    .hero-spark--two {
+      bottom: 18%;
+      right: 18%;
+      animation-delay: -3s;
+    }
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+    .hero a.button {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 18px 35px rgba(9, 16, 35, 0.45);
+    }
+    @supports (backdrop-filter: blur(10px)) {
+      .hero a.button {
+        backdrop-filter: blur(10px);
+      }
+    }
+    @media (min-width: 900px) {
+      .hero-content {
+        flex-direction: row;
+        text-align: left;
+        justify-content: space-between;
+      }
+      .hero-buttons {
+        justify-content: flex-start;
+      }
+    }
+    @keyframes aurora {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        transform: translateY(-5%) scale(1.05);
+      }
+    }
+    @keyframes float {
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-12px) rotate(1.5deg);
+      }
+    }
+    @keyframes dragon-breathe {
+      0%,
+      100% {
+        transform: scale(0.95) translateY(4px);
+      }
+      50% {
+        transform: scale(1.02) translateY(-4px);
+      }
+    }
+    @keyframes twinkle {
+      0%,
+      100% {
+        opacity: 0.2;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero::after,
+      .hero-orbit,
+      .hero-dragon,
+      .hero-spark {
+        animation: none;
+      }
+    }
+    .container {
+      max-width: 1080px;
+      margin: auto;
+      padding: 2rem 1.5rem 4rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+    section {
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+    section h2 {
+      margin: 0 0 1rem;
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .grid.two {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .tag-list li {
+      background: #eef3ff;
+      color: var(--accent);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    a.button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      margin-right: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    @media (prefers-color-scheme: dark) {
+      section {
+        background: #0f172a;
+        color: #e2e8f0;
+        box-shadow: none;
+      }
+      .tag-list li {
+        background: rgba(100, 116, 139, 0.3);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <canvas id="dragon-orbit-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-orbit" aria-hidden="true">
+        <div class="hero-core">
+          <img class="hero-dragon" src="assets/cuteDragon.png" alt="围绕轨道的龙" />
+        </div>
+        <span class="hero-spark hero-spark--one"></span>
+        <span class="hero-spark hero-spark--two"></span>
+      </div>
+      <div class="hero-text">
+        <span class="hero-eyebrow">PLACEHOLDER_CONSTELLATION_TITLE</span>
+        <h1>PLACEHOLDER_FULL_NAME</h1>
+        <p>PLACEHOLDER_TAGLINE | PLACEHOLDER_UNIVERSITY · PLACEHOLDER_MAJOR_YEAR</p>
+        <div class="hero-buttons">
+          <a class="button" href="PLACEHOLDER_RESUME_URL" target="_blank">下载简历</a>
+          <a class="button" href="mailto:PLACEHOLDER_EMAIL">Email</a>
+          <a class="button" href="PLACEHOLDER_LINKEDIN_URL" target="_blank">LinkedIn</a>
+          <a class="button" href="PLACEHOLDER_GITHUB_URL" target="_blank">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>关于我</h2>
+      <p>
+        PLACEHOLDER_ABOUT_ME_INTRO 概述自己的兴趣方向（如人工智能 / 前端开发 / 商业分析等），
+        说明所在年级、核心技能，以及希望寻找的机会（如实习、科研等）。
+      </p>
+      <p>
+        目前在 <strong>PLACEHOLDER_UNIVERSITY</strong> 学习 <strong>PLACEHOLDER_MAJOR</strong>，
+        预计于 <strong>PLACEHOLDER_GRAD_YEAR</strong> 毕业。核心课程包含
+        <em>PLACEHOLDER_CORE_COURSES</em>。
+      </p>
+    </section>
+
+    <section>
+      <h2>教育经历</h2>
+      <div class="grid">
+        <article>
+          <strong>PLACEHOLDER_UNIVERSITY</strong> · PLACEHOLDER_CITY
+          <p>PLACEHOLDER_DEGREE_TITLE | GPA: PLACEHOLDER_GPA</p>
+          <ul>
+            <li>奖学金 / 荣誉：PLACEHOLDER_HONORS</li>
+            <li>主要课程：PLACEHOLDER_KEY_COURSES</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>项目作品</h2>
+      <div class="grid two">
+        <article>
+          <h3>PLACEHOLDER_PROJECT_TITLE_1</h3>
+          <p>
+            项目简介：PLACEHOLDER_PROJECT_DESC_1，职责 & 技术栈：PLACEHOLDER_STACK_1。
+          </p>
+          <a class="button" href="PLACEHOLDER_PROJECT_LINK_1" target="_blank">查看项目</a>
+        </article>
+        <article>
+          <h3>PLACEHOLDER_PROJECT_TITLE_2</h3>
+          <p>
+            项目简介：PLACEHOLDER_PROJECT_DESC_2，职责 & 技术栈：PLACEHOLDER_STACK_2。
+          </p>
+          <a class="button" href="PLACEHOLDER_PROJECT_LINK_2" target="_blank">查看项目</a>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>技能树</h2>
+      <div class="grid two">
+        <div>
+          <strong>编程</strong>
+          <ul class="tag-list">
+            <li>PLACEHOLDER_LANGUAGE_1</li>
+            <li>PLACEHOLDER_LANGUAGE_2</li>
+            <li>PLACEHOLDER_LANGUAGE_3</li>
+          </ul>
+        </div>
+        <div>
+          <strong>工具 & 框架</strong>
+          <ul class="tag-list">
+            <li>PLACEHOLDER_TOOL_1</li>
+            <li>PLACEHOLDER_TOOL_2</li>
+            <li>PLACEHOLDER_TOOL_3</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>实践 / 实习</h2>
+      <div class="grid">
+        <article>
+          <strong>PLACEHOLDER_COMPANY_1</strong> · PLACEHOLDER_ROLE_1
+          <p>起止时间：PLACEHOLDER_EXPERIENCE_TIME_1</p>
+          <ul>
+            <li>贡献 1：PLACEHOLDER_EXPERIENCE_DETAIL_1</li>
+            <li>贡献 2：PLACEHOLDER_EXPERIENCE_DETAIL_2</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>校园活动 & 社团</h2>
+      <ul>
+        <li>PLACEHOLDER_ACTIVITY_1 — 职位 / 影响力描述</li>
+        <li>PLACEHOLDER_ACTIVITY_2 — 职位 / 影响力描述</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>荣誉奖项</h2>
+      <ul>
+        <li>PLACEHOLDER_AWARD_1 · 颁发机构 & 年份</li>
+        <li>PLACEHOLDER_AWARD_2 · 颁发机构 & 年份</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>联系方式</h2>
+      <p>电子邮箱：<a href="mailto:PLACEHOLDER_EMAIL">PLACEHOLDER_EMAIL</a></p>
+      <p>手机：PLACEHOLDER_PHONE</p>
+      <p>地址：PLACEHOLDER_CITY_COUNTRY</p>
+      <p>更多链接：
+        <a href="PLACEHOLDER_BEHANCE_URL" target="_blank">Portfolio/Behance</a> ·
+        <a href="PLACEHOLDER_BLOG_URL" target="_blank">Blog</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    最近更新：PLACEHOLDER_LAST_UPDATED | 版权所有 © PLACEHOLDER_FULL_NAME
+  </footer>
+  <script>
+    (function () {
+      const canvas = document.getElementById("dragon-orbit-canvas");
+      const hero = document.querySelector(".hero");
+      const orbitEl = document.querySelector(".hero-orbit");
+      if (!canvas || !hero || !orbitEl) return;
+
+      const ctx = canvas.getContext("2d");
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let DPR = 1;
+      let stars = [];
+      let rafId = null;
+      const orbitMeta = { cx: 0, cy: 0, rx: 0, ry: 0, tilt: -0.33 };
+
+      const syncDPR = () => {
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+      };
+
+      const setCanvasSize = () => {
+        syncDPR();
+        const rect = hero.getBoundingClientRect();
+        canvas.width = Math.floor(rect.width * DPR);
+        canvas.height = Math.floor(rect.height * DPR);
+        canvas.style.width = rect.width + "px";
+        canvas.style.height = rect.height + "px";
+        updateOrbitMeta();
+        initStars();
+      };
+
+      const updateOrbitMeta = () => {
+        const heroRect = hero.getBoundingClientRect();
+        const rect = orbitEl.getBoundingClientRect();
+        orbitMeta.cx = (rect.left - heroRect.left + rect.width / 2) * DPR;
+        orbitMeta.cy = (rect.top - heroRect.top + rect.height / 2) * DPR;
+        orbitMeta.rx = (rect.width / 2) * 1.5 * DPR;
+        orbitMeta.ry = orbitMeta.rx * 0.35;
+      };
+
+      const initStars = () => {
+        const count = Math.max(
+          25,
+          Math.floor((canvas.width * canvas.height) / (26000 * DPR))
+        );
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.3,
+          s: Math.random() * 0.7 + 0.3,
+        }));
+      };
+
+      const drawStars = (animate) => {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const star of stars) {
+          if (animate) {
+            star.y += star.s;
+            if (star.y > canvas.height) star.y = 0;
+          }
+          const gradient = ctx.createRadialGradient(
+            star.x,
+            star.y,
+            0,
+            star.x,
+            star.y,
+            star.r * 4
+          );
+          gradient.addColorStop(0, "rgba(255,255,255,0.9)");
+          gradient.addColorStop(1, "rgba(64,191,255,0)");
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const drawOrbit = (time) => {
+        const { cx, cy, rx, ry, tilt } = orbitMeta;
+        if (!rx || !ry) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt);
+        ctx.globalCompositeOperation = "lighter";
+
+        ctx.lineWidth = 2.6 * DPR;
+        ctx.strokeStyle = "rgba(255,255,255,0.32)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const grad = ctx.createLinearGradient(-rx, 0, rx, 0);
+        grad.addColorStop(0, "rgba(64,191,255,0.9)");
+        grad.addColorStop(1, "rgba(255,122,0,0.85)");
+        ctx.lineWidth = 3.4 * DPR;
+        ctx.strokeStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.9, ry * 0.9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const angle = (time * 0.00085) % (Math.PI * 2);
+        const sx = rx * Math.cos(angle);
+        const sy = ry * Math.sin(angle);
+        const radius = 14 * DPR;
+        const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, radius * 3);
+        glow.addColorStop(0, "rgba(255,255,255,0.95)");
+        glow.addColorStop(1, "rgba(64,191,255,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      };
+
+      const paintFrame = (time) => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawStars(!motionQuery.matches);
+        drawOrbit(time);
+      };
+
+      const animate = (time) => {
+        paintFrame(time);
+        if (!motionQuery.matches) {
+          rafId = requestAnimationFrame(animate);
+        }
+      };
+
+      const start = () => {
+        cancelAnimationFrame(rafId);
+        if (motionQuery.matches) {
+          paintFrame(0);
+        } else {
+          rafId = requestAnimationFrame(animate);
+        }
+      };
+
+      setCanvasSize();
+      start();
+      window.addEventListener("resize", () => {
+        setCanvasSize();
+        start();
+      });
+      window.addEventListener("orientationchange", () => {
+        setCanvasSize();
+        start();
+      });
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => {
+          updateOrbitMeta();
+          start();
+        });
+        ro.observe(orbitEl);
+      }
+      const motionHandler = () => start();
+      if (motionQuery.addEventListener) {
+        motionQuery.addEventListener("change", motionHandler);
+      } else if (motionQuery.addListener) {
+        motionQuery.addListener(motionHandler);
+      }
+    })();
+  </script>
+</body>
+</html>
